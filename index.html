@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدرسہ ایونٹ پوسٹر و ویب اپڈیٹر</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f5132;
+            --gold: #d4af37;
+            --bg: #f4f7f5;
+        }
+        body {
+            font-family: 'Noto Nastaliq Urdu', serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 8px;
+            color: #222;
+        }
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 2px solid var(--gold);
+        }
+        .header {
+            background: var(--primary);
+            color: var(--gold);
+            text-align: center;
+            padding: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--gold);
+        }
+        .form-body {
+            padding: 10px 12px;
+        }
+        .form-group {
+            margin-bottom: 7px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 2px;
+            color: var(--primary);
+            font-size: 12px;
+        }
+        input, select {
+            width: 100%;
+            padding: 5px 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: 'Noto Nastaliq Urdu', serif;
+            font-size: 12px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+        }
+        .row {
+            display: flex;
+            gap: 8px;
+        }
+        .row .form-group {
+            flex: 1;
+        }
+        .btn {
+            width: 100%;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Noto Nastaliq Urdu', serif;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 6px;
+            color: white;
+        }
+        .btn-preview { background-color: #198754; }
+        .btn-upload { background-color: #0d6efd; }
+        .btn-whatsapp { background-color: #25D366; }
+        
+        /* مختصر اور ایک سکرین والا پوسٹر ڈیزائن */
+        #poster-area {
+            display: none;
+            margin-top: 10px;
+            border: 3px solid var(--gold);
+            border-radius: 10px;
+            background: #fff;
+            overflow: hidden;
+        }
+        .poster-header {
+            background: var(--primary);
+            color: var(--gold);
+            text-align: center;
+            padding: 8px 6px;
+        }
+        .poster-header h2 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+        }
+        .badge {
+            background: var(--gold);
+            color: #000;
+            padding: 1px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .poster-img {
+            width: 115px;
+            height: 115px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            margin: 8px auto 2px;
+            display: none;
+        }
+        .poster-title {
+            text-align: center;
+            font-size: 17px;
+            font-weight: bold;
+            color: var(--primary);
+            padding: 4px 8px;
+            margin: 0;
+        }
+        .poster-details {
+            padding: 6px 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+        .detail-box {
+            border: 1px solid #e0e0e0;
+            background: #f9fbf9;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+        #p-student-box, #p-note-box {
+            grid-column: span 2;
+            text-align: center;
+        }
+        .poster-datetime {
+            background: var(--primary);
+            color: #fff;
+            text-align: center;
+            padding: 5px;
+            margin: 4px 10px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            border: 1px solid var(--gold);
+        }
+        .poster-footer {
+            background: var(--primary);
+            color: var(--gold);
+            text-align: center;
+            padding: 5px;
+            font-size: 11px;
+            border-top: 1.5px solid var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">مدرسہ ایونٹ پوسٹر و ویب اپڈیٹر</div>
+    
+    <div class="form-body">
+        <div class="form-group">
+            <label>مدرسہ کا نام:</label>
+            <input type="text" id="madrasaName" value="مدرسہ سیدنا عمر بن خطابؓ بستی چھینہ">
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>1. پروگرام کی قسم:</label>
+                <select id="mainCategory" onchange="updateSubCategories()">
+                    <option value="تکمیلِ قرآن">تکمیلِ قرآن</option>
+                    <option value="امتحان">امتحان</option>
+                    <option value="میٹنگ">میٹنگ</option>
+                    <option value="تعطیلات">تعطیلات</option>
+                    <option value="بیان">بیان</option>
+                    <option value="انعامات">انعامات</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>2. ذیلی قسم منتخب کریں:</label>
+                <select id="subCategory"></select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>پروگرام کا عنوان:</label>
+            <input type="text" id="eventTitle">
+        </div>
+
+        <div class="form-group">
+            <label>طالب علم / طالبہ کا نام (اختیاری):</label>
+            <input type="text" id="studentName" placeholder="مثلاً: محمد مزمل (خالی چھوڑنے پر پوسٹر میں نہیں آئے گا)">
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label>مقصد / تفصیل:</label>
+                <input type="text" id="eventPurpose" placeholder="مثلاً: تمام طلباء کی حاضری ضروری ہے">
+            </div>
+            <div class="form-group">
+                <label>مہمانِ خصوصی / مقرر:</label>
+                <input type="text" id="chiefGuest" placeholder="نام درج کریں">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>شرکت کرنے والے:</label>
+                <input type="text" id="participants" value="طلباء و طالبات">
+            </div>
+            <div class="form-group">
+                <label>مقام:</label>
+                <input type="text" id="location" value="مدرسہ سیدنا عمر بن خطابؓ بستی چھینہ">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>تاریخ:</label>
+                <input type="date" id="eventDate">
+            </div>
+            <div class="form-group">
+                <label>وقت:</label>
+                <input type="time" id="eventTime" value="09:00">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>تصویر منتخب کریں (اختیاری):</label>
+                <input type="file" id="imageInput" accept="image/*" onchange="previewImage(event)">
+            </div>
+            <div class="form-group">
+                <label>اضافی نوٹ (اختیاری):</label>
+                <input type="text" id="extraNote" placeholder="کوئی خاص ہدایت">
+            </div>
+        </div>
+
+        <button class="btn btn-preview" onclick="generatePoster()">1. پوسٹر کارڈ دیکھیں (پریویو)</button>
+        <button class="btn btn-upload" id="uploadBtn" onclick="uploadToWebsite()">2. ویب سائٹ پر خودکار شائع کریں</button>
+        <button class="btn btn-whatsapp" onclick="shareOnWhatsApp()">3. واٹس ایپ گروپ میں پیغام بھیجیں</button>
+
+        <div id="poster-area">
+            <div class="poster-header">
+                <h2 id="p-madrasa"></h2>
+                <div class="badge" id="p-category"></div>
+            </div>
+            <img id="p-img" class="poster-img" src="" alt="ایونٹ تصویر">
+            <h3 class="poster-title" id="p-title"></h3>
+            <div class="poster-details">
+                <div class="detail-box" id="p-student-box" style="display:none; background:#fff8e1; border-color:#d4af37;">🎓 <strong>طالب علم / طالبہ:</strong> <span id="p-student"></span></div>
+                <div class="detail-box">🏆 <strong>مقصد / تفصیل:</strong> <span id="p-purpose"></span></div>
+                <div class="detail-box">🌟 <strong>مہمانِ خصوصی:</strong> <span id="p-guest"></span></div>
+                <div class="detail-box">👥 <strong>شرکت کرنے والے:</strong> <span id="p-participants"></span></div>
+                <div class="detail-box">📍 <strong>مقام:</strong> <span id="p-location"></span></div>
+                <div class="detail-box" id="p-note-box" style="display:none;">📌 <strong>نوٹ:</strong> <span id="p-note"></span></div>
+            </div>
+            <div class="poster-datetime">
+                📅 <strong>تاریخ:</strong> <span id="p-date"></span> &nbsp;|&nbsp; ⏰ <strong>وقت:</strong> <span id="p-time"></span>
+            </div>
+            <div class="poster-footer">
+                منجانب: انتظامیہ مدرسہ سیدنا عمر بن خطابؓ بستی چھینہ، خیرپور ٹامیوالی
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // یہاں اپنا Google Apps Script لنک پیسٹ کریں
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzG4AJpn3sbsonJ68mxcKDNfCMRV-FduutVt9kwXuiFUJTGtjYfBOv3SrFvzI-OwK5J/exec";
+
+    const subCategoriesData = {
+        "تکمیلِ قرآن": ["حفظِ قرآن", "ناظرہ قرآن"],
+        "امتحان": ["ششماہی امتحان", "سالانہ امتحان", "سہ ماہی امتحان"],
+        "میٹنگ": ["اساتذہ کی میٹنگ", "انتظامیہ کی میٹنگ", "اساتذہ و انتظامیہ کی میٹنگ", "ہنگامی میٹنگ"],
+        "تعطیلات": ["تعطیلات سالانہ امتحان", "تعطیلات ششماہی امتحان", "تعطیلات عید الفطر", "تعطیلات عید الاضحیٰ"],
+        "بیان": ["اصلاحی بیان", "اجتماع", "سالانہ پروگرام", "خطبہ جمعہ"],
+        "انعامات": ["حسنِ کارکردگی", "اول پوزیشن", "سالانہ کارکردگی"]
+    };
+
+    function updateSubCategories() {
+        const mainCat = document.getElementById("mainCategory").value;
+        const subCatSelect = document.getElementById("subCategory");
+        subCatSelect.innerHTML = "";
+        
+        subCategoriesData[mainCat].forEach(sub => {
+            let option = document.createElement("option");
+            option.value = sub;
+            option.text = sub;
+            subCatSelect.appendChild(option);
+        });
+        document.getElementById("eventTitle").value = subCategoriesData[mainCat][0];
+    }
+
+    window.onload = function() {
+        updateSubCategories();
+        document.getElementById("subCategory").addEventListener("change", function() {
+            document.getElementById("eventTitle").value = this.value;
+        });
+    };
+
+    let uploadedImageBase64 = "";
+    
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgObj = new Image();
+                imgObj.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const maxW = 350;
+                    const scale = maxW / imgObj.width;
+                    canvas.width = maxW;
+                    canvas.height = imgObj.height * scale;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(imgObj, 0, 0, canvas.width, canvas.height);
+                    uploadedImageBase64 = canvas.toDataURL("image/jpeg", 0.7);
+                    const img = document.getElementById("p-img");
+                    img.src = uploadedImageBase64;
+                    img.style.display = "block";
+                };
+                imgObj.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+    function generatePoster() {
+        document.getElementById("p-madrasa").innerText = document.getElementById("madrasaName").value;
+        document.getElementById("p-category").innerText = document.getElementById("mainCategory").value + " - " + document.getElementById("subCategory").value;
+        document.getElementById("p-title").innerText = document.getElementById("eventTitle").value;
+        
+        const stName = document.getElementById("studentName").value.trim();
+        if(stName) {
+            document.getElementById("p-student").innerText = stName;
+            document.getElementById("p-student-box").style.display = "block";
+        } else {
+            document.getElementById("p-student-box").style.display = "none";
+        }
+
+        document.getElementById("p-purpose").innerText = document.getElementById("eventPurpose").value || "شیڈول کے مطابق";
+        document.getElementById("p-guest").innerText = document.getElementById("chiefGuest").value || "علمائے کرام و اساتذہ";
+        document.getElementById("p-participants").innerText = document.getElementById("participants").value;
+        document.getElementById("p-location").innerText = document.getElementById("location").value;
+        
+        const note = document.getElementById("extraNote").value;
+        if(note) {
+            document.getElementById("p-note").innerText = note;
+            document.getElementById("p-note-box").style.display = "block";
+        } else {
+            document.getElementById("p-note-box").style.display = "none";
+        }
+
+        const date = document.getElementById("eventDate").value;
+        if(date) {
+            const dParts = date.split("-");
+            document.getElementById("p-date").innerText = `${dParts[2]}-${dParts[1]}-${dParts[0]}`;
+        } else {
+            document.getElementById("p-date").innerText = "تاریخ درج نہیں";
+        }
+        
+        document.getElementById("p-time").innerText = document.getElementById("eventTime").value;
+        document.getElementById("poster-area").style.display = "block";
+    }
+
+    function shareOnWhatsApp() {
+        const madrasa = document.getElementById("madrasaName").value;
+        const mainCat = document.getElementById("mainCategory").value;
+        const subCat = document.getElementById("subCategory").value;
+        const title = document.getElementById("eventTitle").value;
+        const stName = document.getElementById("studentName").value.trim();
+        const purpose = document.getElementById("eventPurpose").value || "شیڈول کے مطابق";
+        const date = document.getElementById("eventDate").value;
+        const time = document.getElementById("eventTime").value;
+        const location = document.getElementById("location").value;
+
+        let formattedDate = date;
+        if(date) {
+            const dParts = date.split("-");
+            formattedDate = `${dParts[2]}-${dParts[1]}-${dParts[0]}`;
+        }
+
+        const stLine = stName ? `🎓 *طالب علم / طالبہ:* ${stName}\n` : "";
+
+        const msg = `*${madrasa}*\n\n` +
+                    `📌 *${mainCat} (${subCat})*\n` +
+                    `📝 *عنوان:* ${title}\n` +
+                    stLine +
+                    `🏆 *تفصیل:* ${purpose}\n` +
+                    `📅 *تاریخ:* ${formattedDate || "جلد اعلان ہوگا"}\n` +
+                    `⏰ *وقت:* ${time}\n` +
+                    `📍 *مقام:* ${location}\n\n` +
+                    `مزید تفصیلات اور پوسٹر دیکھنے کے لیے مدرسہ کی ویب سائٹ وزٹ کریں۔`;
+
+        const waBase = "https://whatsapp.com".replace("https://", "https://api.");
+        const waUrl = waBase + "/send?text=" + encodeURIComponent(msg);
+        window.location.href = waUrl;
+    }
+
+    function uploadToWebsite() {
+        if (SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE" || SCRIPT_URL === "") {
+            alert("براہ کرم کوڈ میں اپنا Google Apps Script لنک شامل کریں!");
+            return;
+        }
+
+        const btn = document.getElementById("uploadBtn");
+        btn.innerText = "⏳ ویب سائٹ پر اپ لوڈ ہو رہا ہے...";
+        btn.disabled = true;
+
+        const stName = document.getElementById("studentName").value.trim();
+        const fullTitle = stName ? `${document.getElementById("eventTitle").value} - ${stName}` : document.getElementById("eventTitle").value;
+
+         const payload = {
+            madrasa: document.getElementById("madrasaName").value.trim(),
+            category: document.getElementById("mainCategory").value + " (" + document.getElementById("subCategory").value + ")",
+            title: fullTitle,
+            purpose: document.getElementById("eventPurpose").value.trim(),
+            guest: document.getElementById("chiefGuest").value.trim(),
+            attendees: document.getElementById("participants").value.trim(),
+            venue: document.getElementById("location").value.trim(),
+            date: "'" + document.getElementById("eventDate").value,
+            time: "'" + document.getElementById("eventTime").value,
+            desc: document.getElementById("extraNote").value.trim(),
+            imageBase64: uploadedImageBase64
+        };
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            alert("✅ ماشاءاللہ! پوسٹر کامیابی سے ویب سائٹ پر شائع ہو گیا ہے۔");
+            btn.innerText = "2. ویب سائٹ پر خودکار شائع کریں";
+            btn.disabled = false;
+        })
+        .catch(err => {
+            alert("❌ خرابی: " + err);
+            btn.innerText = "2. ویب سائٹ پر خودکار شائع کریں";
+            btn.disabled = false;
+        });
+
+    }
+</script>
+
+</body>
+</html>
